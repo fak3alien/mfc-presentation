@@ -93,46 +93,100 @@ export default function App() {
         </div>
       </div>
 
-      {/* Prev button */}
+      {/* Left arrow — click to go to previous slide */}
       <button
+        type="button"
         onClick={prev}
         disabled={current === 0}
+        aria-label="Previous slide"
         style={{
-          position: 'fixed', left: 16, top: '50%', transform: 'translateY(-50%)',
-          width: 40, height: 40, borderRadius: '50%',
-          background: current === 0 ? 'rgba(255,255,255,0.05)' : 'rgba(255,255,255,0.12)',
-          border: '1px solid rgba(255,255,255,0.1)',
-          cursor: current === 0 ? 'not-allowed' : 'pointer',
-          display: 'flex', alignItems: 'center', justifyContent: 'center',
-          backdropFilter: 'blur(8px)',
-          transition: 'background 0.2s',
+          position: 'fixed',
+          left: 0,
+          top: 0,
+          bottom: 0,
+          width: 80,
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'flex-start',
+          paddingLeft: 12,
+          background: 'transparent',
+          border: 'none',
+          cursor: current === 0 ? 'default' : 'pointer',
           zIndex: 100,
+          transition: 'background 0.2s',
         }}
-        onMouseEnter={e => { if (current > 0) (e.currentTarget as HTMLButtonElement).style.background = 'rgba(255,255,255,0.2)'; }}
-        onMouseLeave={e => { (e.currentTarget as HTMLButtonElement).style.background = current === 0 ? 'rgba(255,255,255,0.05)' : 'rgba(255,255,255,0.12)'; }}
+        onMouseEnter={e => {
+          if (current > 0) (e.currentTarget as HTMLButtonElement).style.background = 'rgba(255,255,255,0.06)';
+        }}
+        onMouseLeave={e => {
+          (e.currentTarget as HTMLButtonElement).style.background = 'transparent';
+        }}
       >
-        <ChevronLeft size={18} color={current === 0 ? 'rgba(255,255,255,0.2)' : '#fff'} />
+        <span
+          style={{
+            width: 48,
+            height: 48,
+            borderRadius: '50%',
+            background: current === 0 ? 'rgba(15,23,42,0.4)' : 'rgba(15,23,42,0.78)',
+            border: '1px solid rgba(15,23,42,0.25)',
+            boxShadow: '0 2px 12px rgba(0,0,0,0.15)',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            backdropFilter: 'blur(10px)',
+            transition: 'background 0.2s, transform 0.15s',
+          }}
+        >
+          <ChevronLeft size={26} strokeWidth={2.5} color={current === 0 ? 'rgba(255,255,255,0.4)' : '#fff'} />
+        </span>
       </button>
 
-      {/* Next button */}
+      {/* Right arrow — click to go to next slide */}
       <button
+        type="button"
         onClick={next}
-        disabled={current === TOTAL - 1}
+        disabled={isLastSlide}
+        aria-label="Next slide"
         style={{
-          position: 'fixed', right: 16, top: '50%', transform: 'translateY(-50%)',
-          width: 40, height: 40, borderRadius: '50%',
-          background: isLastSlide ? 'rgba(255,255,255,0.05)' : 'rgba(255,255,255,0.12)',
-          border: '1px solid rgba(255,255,255,0.1)',
-          cursor: isLastSlide ? 'not-allowed' : 'pointer',
-          display: 'flex', alignItems: 'center', justifyContent: 'center',
-          backdropFilter: 'blur(8px)',
-          transition: 'background 0.2s',
+          position: 'fixed',
+          right: 0,
+          top: 0,
+          bottom: 0,
+          width: 80,
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'flex-end',
+          paddingRight: 12,
+          background: 'transparent',
+          border: 'none',
+          cursor: isLastSlide ? 'default' : 'pointer',
           zIndex: 100,
+          transition: 'background 0.2s',
         }}
-        onMouseEnter={e => { if (!isLastSlide) (e.currentTarget as HTMLButtonElement).style.background = 'rgba(255,255,255,0.2)'; }}
-        onMouseLeave={e => { (e.currentTarget as HTMLButtonElement).style.background = isLastSlide ? 'rgba(255,255,255,0.05)' : 'rgba(255,255,255,0.12)'; }}
+        onMouseEnter={e => {
+          if (!isLastSlide) (e.currentTarget as HTMLButtonElement).style.background = 'rgba(255,255,255,0.06)';
+        }}
+        onMouseLeave={e => {
+          (e.currentTarget as HTMLButtonElement).style.background = 'transparent';
+        }}
       >
-        <ChevronRight size={18} color={isLastSlide ? 'rgba(255,255,255,0.2)' : '#fff'} />
+        <span
+          style={{
+            width: 48,
+            height: 48,
+            borderRadius: '50%',
+            background: isLastSlide ? 'rgba(15,23,42,0.4)' : 'rgba(15,23,42,0.78)',
+            border: '1px solid rgba(15,23,42,0.25)',
+            boxShadow: '0 2px 12px rgba(0,0,0,0.15)',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            backdropFilter: 'blur(10px)',
+            transition: 'background 0.2s, transform 0.15s',
+          }}
+        >
+          <ChevronRight size={26} strokeWidth={2.5} color={isLastSlide ? 'rgba(255,255,255,0.4)' : '#fff'} />
+        </span>
       </button>
 
       {/* Bottom navigation bar */}
