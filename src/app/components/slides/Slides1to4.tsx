@@ -811,7 +811,7 @@ export function Slide4({ slideNum, total }: SlideProps) {
           <circle cx="12" cy="10" r="3" />
         </svg>
       ),
-      title: "Подсказывает шаг",
+      title: "Подсказывает следующий шаг",
       text: "Адрес, документы, услугу, филиал — что нужно клиенту дальше",
     },
     {
