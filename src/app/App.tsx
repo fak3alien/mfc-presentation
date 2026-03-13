@@ -1,13 +1,8 @@
 import { useState, useEffect, useCallback } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { Slide1, Slide2, Slide3, Slide4 } from "./components/slides/Slides1to4";
-import { Slide5, Slide6, Slide7, Slide8 } from "./components/slides/Slides5to8";
-import {
-  Slide9,
-  Slide10,
-  Slide11,
-  Slide12,
-} from "./components/slides/Slides9to12";
+import { Slide5, Slide7, Slide8 } from "./components/slides/Slides5to8";
+import { Slide9, Slide12 } from "./components/slides/Slides9to12";
 import "../styles/fonts.css";
 
 const SLIDES = [
@@ -16,12 +11,12 @@ const SLIDES = [
   Slide3,
   Slide4,
   Slide5,
-  Slide6,
+  // Slide6,
   Slide7,
   Slide8,
   Slide9,
-  Slide10,
-  Slide11,
+  // Slide10,
+  // Slide11,
   Slide12,
 ];
 const TOTAL = SLIDES.length;

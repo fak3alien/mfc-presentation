@@ -117,20 +117,32 @@ export function Slide9({ slideNum, total }: SlideProps) {
           style={{
             fontSize: 38,
             color: C.text,
-            marginBottom: 28,
+            marginBottom: 14,
             fontWeight: 700,
           }}
         >
           Дополнительная управленческая польза
         </h2>
 
+        <p
+          style={{
+            fontSize: 15,
+            color: C.textMuted,
+            lineHeight: 1.6,
+            marginBottom: 16,
+            maxWidth: 640,
+          }}
+        >
+          Мы также можем предоставить дополнительную статистику, которая поможет вам лучше понять, как работает ваш бизнес.
+        </p>
+
         {/* Metric cards */}
         <div
           style={{
             display: "grid",
             gridTemplateColumns: "repeat(4, 1fr)",
-            gap: 16,
-            marginBottom: 24,
+            gap: 12,
+            marginBottom: 12,
           }}
         >
           {metrics.map((m, i) => (
@@ -167,7 +179,7 @@ export function Slide9({ slideNum, total }: SlideProps) {
           style={{
             display: "grid",
             gridTemplateColumns: "1fr 1fr",
-            gap: 20,
+            gap: 12,
             flex: 1,
           }}
         >
@@ -1051,8 +1063,7 @@ export function Slide12({ slideNum, total }: SlideProps) {
                 marginBottom: 20,
               }}
             >
-              Идея не в том, чтобы заменить людей. А в том, чтобы сделать первый
-              контакт с клиентом быстрее, понятнее и удобнее.
+              Когда тысячи людей каждый день обращаются с одними и теми же вопросами, выигрывает тот, кто отвечает быстро, точно и на языке клиента.
             </p>
             <div
               style={{
@@ -1088,19 +1099,6 @@ export function Slide12({ slideNum, total }: SlideProps) {
             <span style={{ fontSize: 13, color: "rgba(255,255,255,0.4)" }}>
               Готовы обсудить детали и показать прототип
             </span>
-          </div>
-          <div
-            style={{
-              padding: "10px 24px",
-              borderRadius: 24,
-              background: C.blue,
-              color: "#fff",
-              fontSize: 13,
-              fontWeight: 600,
-              cursor: "pointer",
-            }}
-          >
-            Обсудить →
           </div>
         </div>
       </div>

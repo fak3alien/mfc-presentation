@@ -152,35 +152,6 @@ export function Slide1({ slideNum, total }: SlideProps) {
             сотрудников и улучшения клиентского пути
           </p>
 
-          <div style={{ display: "flex", alignItems: "center", gap: 14 }}>
-            <div style={{ display: "flex" }}>
-              {["А", "Б"].map((l, i) => (
-                <div
-                  key={l}
-                  style={{
-                    width: 38,
-                    height: 38,
-                    borderRadius: "50%",
-                    background: i === 0 ? C.blue : C.text,
-                    color: "#fff",
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "center",
-                    fontSize: 14,
-                    fontWeight: 600,
-                    border: "2px solid white",
-                    marginLeft: i > 0 ? -12 : 0,
-                    boxShadow: "0 2px 8px rgba(0,0,0,0.12)",
-                  }}
-                >
-                  {l}
-                </div>
-              ))}
-            </div>
-            <span style={{ fontSize: 14, color: C.textMuted }}>
-              Концепт для обсуждения с руководством
-            </span>
-          </div>
         </div>
 
         {/* Right visual */}
@@ -384,7 +355,7 @@ export function Slide2({ slideNum, total }: SlideProps) {
         </svg>
       ),
       title: "Активные цифровые каналы",
-      text: "Судя по существующим каналам, бизнес уже принимает обращения через Telegram и Instagram — поток входящих сообщений есть.",
+      text: "Бизнес уже принимает обращения через Telegram и Instagram — поток входящих сообщений есть.",
     },
     {
       icon: (
@@ -434,8 +405,8 @@ export function Slide2({ slideNum, total }: SlideProps) {
           <circle cx="12" cy="10" r="3" />
         </svg>
       ),
-      title: "Навигация по 3 филиалам",
-      text: "Клиентам нужна помощь в выборе подходящего центра. Разные услуги — в разных локациях.",
+      title: "Навигация по разным филиалам",
+      text: "Клиентам нужна помощь в выборе подходящего центра.",
     },
   ];
 
@@ -461,16 +432,6 @@ export function Slide2({ slideNum, total }: SlideProps) {
         >
           Почему это может быть актуально
         </h2>
-        <p
-          style={{
-            fontSize: 15,
-            color: C.textMuted,
-            marginBottom: 36,
-            lineHeight: 1.6,
-          }}
-        >
-          Наблюдения на основе публично видимых каналов коммуникации бизнеса
-        </p>
 
         <div
           style={{
@@ -532,35 +493,6 @@ export function Slide2({ slideNum, total }: SlideProps) {
           ))}
         </div>
 
-        <div
-          style={{
-            marginTop: 24,
-            padding: "12px 20px",
-            background: "#FFFBEB",
-            borderRadius: 10,
-            border: "1px solid #FDE68A",
-            display: "flex",
-            alignItems: "center",
-            gap: 10,
-          }}
-        >
-          <svg
-            width="16"
-            height="16"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="#D97706"
-            strokeWidth="2"
-          >
-            <circle cx="12" cy="12" r="10" />
-            <line x1="12" y1="8" x2="12" y2="12" />
-            <line x1="12" y1="16" x2="12.01" y2="16" />
-          </svg>
-          <span style={{ fontSize: 13, color: "#92400E" }}>
-            Это наблюдения, а не утверждения. Точная картина прояснится в
-            разговоре с командой.
-          </span>
-        </div>
       </div>
     </SlideBase>
   );
@@ -569,18 +501,18 @@ export function Slide2({ slideNum, total }: SlideProps) {
 // ── Slide 3: Product ─────────────────────────────────────────────────────────
 export function Slide3({ slideNum, total }: SlideProps) {
   const features = [
-    "Настраивается под услуги, адреса, документы и сценарии конкретного бизнеса",
+    "Настраивается нашей командой под услуги, адреса, документы и сценарии вашего бизнеса",
     "Отвечает на типовые вопросы без участия сотрудника",
     "Помогает клиенту понять следующий шаг",
     "Переводит сложное обращение на живого сотрудника",
-    "Использует ИИ как внутренний инструмент — без акцента на «магии AI»",
+    "Использует ИИ в качестве внутреннего инструмента",
   ];
 
   const flow = [
-    { icon: "📱", label: "Каналы клиента", sub: "Telegram, Instagram, сайт" },
+    { icon: "📱", label: "Ваши каналы", sub: "Telegram, Instagram, сайт" },
     {
       icon: "🤖",
-      label: "Ассистент",
+      label: "ИИ-ассистент",
       sub: "Принимает и анализирует",
       highlight: true,
     },
@@ -621,7 +553,7 @@ export function Slide3({ slideNum, total }: SlideProps) {
           }}
         >
           Автоматизированный ассистент для первичного общения с клиентами —
-          точечное решение для сервисного центра, а не универсальная платформа
+          точечное решение для сервисного центра.
         </p>
 
         {/* Flow diagram */}
@@ -973,8 +905,7 @@ export function Slide4({ slideNum, total }: SlideProps) {
             <line x1="12" y1="16" x2="12.01" y2="16" />
           </svg>
           <span style={{ fontSize: 13, color: C.blueDark }}>
-            Весь процесс происходит внутри привычного мессенджера клиента — без
-            приложений и регистраций
+            Для клиента весь процесс происходит внутри привычного мессенджера
           </span>
         </div>
       </div>
