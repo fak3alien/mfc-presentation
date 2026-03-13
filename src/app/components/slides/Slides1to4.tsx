@@ -1,4 +1,5 @@
-import React from "react";
+import React, { useRef, useState, useEffect, useCallback } from "react";
+import { useMobile } from "../MobileContext";
 
 const C = {
   blue: "#2563EB",
@@ -26,72 +27,128 @@ function SlideBase({
   total,
   bg = "#FFFFFF",
 }: SlideProps & { children: React.ReactNode; bg?: string }) {
+  const isMobile = useMobile();
+  const scrollRef = useRef<HTMLDivElement>(null);
+  const [showFade, setShowFade] = useState(false);
+
+  useEffect(() => {
+    const el = scrollRef.current;
+    if (!el || !isMobile) { setShowFade(false); return; }
+    const check = () => {
+      const canScroll = el.scrollHeight > el.clientHeight;
+      const atBottom = el.scrollHeight - el.scrollTop - el.clientHeight < 8;
+      setShowFade(canScroll && !atBottom);
+    };
+    check();
+    const ro = new ResizeObserver(check);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [isMobile]);
+
+  const handleScroll = useCallback(() => {
+    const el = scrollRef.current;
+    if (!el) return;
+    const atBottom = el.scrollHeight - el.scrollTop - el.clientHeight < 8;
+    setShowFade(!atBottom);
+  }, []);
+
   return (
     <div
       style={{
-        width: 1280,
-        height: 720,
+        width: isMobile ? "100%" : 1280,
+        height: isMobile ? "100%" : 720,
         background: bg,
         fontFamily: "'Inter', sans-serif",
         position: "relative",
         overflow: "hidden",
       }}
     >
-      {/* Top accent line */}
+      {!isMobile && (
+        <div
+          style={{
+            position: "absolute",
+            top: 0,
+            left: 0,
+            right: 0,
+            height: 4,
+            background: "linear-gradient(90deg, #2563EB 0%, #38BDF8 100%)",
+          }}
+        />
+      )}
+      {!isMobile && (
+        <div
+          style={{
+            position: "absolute",
+            top: 24,
+            right: 40,
+            fontSize: 12,
+            color: C.textLight,
+            fontWeight: 500,
+            letterSpacing: "0.05em",
+          }}
+        >
+          {String(slideNum).padStart(2, "0")} / {String(total).padStart(2, "0")}
+        </div>
+      )}
       <div
+        ref={isMobile ? scrollRef : undefined}
+        onScroll={isMobile ? handleScroll : undefined}
         style={{
-          position: "absolute",
-          top: 0,
-          left: 0,
-          right: 0,
-          height: 4,
-          background: "linear-gradient(90deg, #2563EB 0%, #38BDF8 100%)",
-        }}
-      />
-      {/* Slide number */}
-      <div
-        style={{
-          position: "absolute",
-          top: 24,
-          right: 40,
-          fontSize: 12,
-          color: C.textLight,
-          fontWeight: 500,
-          letterSpacing: "0.05em",
+          height: "100%",
+          overflowY: isMobile ? "auto" : "visible",
+          overflowX: "hidden",
+          WebkitOverflowScrolling: "touch",
         }}
       >
-        {String(slideNum).padStart(2, "0")} / {String(total).padStart(2, "0")}
+        {children}
       </div>
-      {children}
+      {isMobile && (
+        <div
+          style={{
+            position: "absolute",
+            bottom: 0,
+            left: 0,
+            right: 0,
+            height: 100,
+            background: `linear-gradient(to bottom, transparent 0%, transparent 30%, rgba(0,0,0,0.32) 90%, ${bg} 100%)`,
+            pointerEvents: "none",
+            opacity: showFade ? 1 : 0,
+            transition: "opacity 0.3s ease",
+          }}
+        />
+      )}
     </div>
   );
 }
 
 // ── Slide 1: Cover ───────────────────────────────────────────────────────────
 export function Slide1({ slideNum, total }: SlideProps) {
+  const isMobile = useMobile();
   return (
     <SlideBase slideNum={slideNum} total={total} bg="#FAFBFC">
       {/* Background decoration */}
-      <div
-        style={{
-          position: "absolute",
-          right: -120,
-          top: -80,
-          width: 620,
-          height: 620,
-          borderRadius: "50%",
-          background:
-            "radial-gradient(circle, #EFF6FF 0%, rgba(239,246,255,0) 70%)",
-          pointerEvents: "none",
-        }}
-      />
+      {!isMobile && (
+        <div
+          style={{
+            position: "absolute",
+            right: -120,
+            top: -80,
+            width: 620,
+            height: 620,
+            borderRadius: "50%",
+            background:
+              "radial-gradient(circle, #EFF6FF 0%, rgba(239,246,255,0) 70%)",
+            pointerEvents: "none",
+          }}
+        />
+      )}
 
-      <div style={{ display: "flex", height: "100%" }}>
+      <div style={{ display: "flex", height: "100%", flexDirection: isMobile ? "column" : "row" }}>
         {/* Left content */}
         <div
           style={{
             flex: 1,
-            padding: "72px 0 64px 80px",
+            padding: isMobile ? "28px 24px 48px" : "72px 0 64px 80px",
             display: "flex",
             flexDirection: "column",
             justifyContent: "center",
@@ -108,7 +165,7 @@ export function Slide1({ slideNum, total }: SlideProps) {
               borderRadius: 20,
               fontSize: 12,
               fontWeight: 600,
-              marginBottom: 28,
+              marginBottom: isMobile ? 20 : 28,
               width: "fit-content",
               letterSpacing: "0.04em",
               textTransform: "uppercase",
@@ -128,7 +185,7 @@ export function Slide1({ slideNum, total }: SlideProps) {
 
           <h1
             style={{
-              fontSize: 44,
+              fontSize: isMobile ? 28 : 44,
               color: C.text,
               lineHeight: 1.22,
               marginBottom: 22,
@@ -141,27 +198,27 @@ export function Slide1({ slideNum, total }: SlideProps) {
 
           <p
             style={{
-              fontSize: 17,
+              fontSize: isMobile ? 16 : 17,
               color: C.textMuted,
               lineHeight: 1.65,
               maxWidth: 480,
-              marginBottom: 44,
+              marginBottom: isMobile ? 28 : 44,
             }}
           >
             Инструмент для автоматизации первого контакта, снижения нагрузки на
             сотрудников и улучшения клиентского пути
           </p>
-
         </div>
 
         {/* Right visual */}
         <div
           style={{
-            width: 480,
+            width: isMobile ? "100%" : 480,
+            flex: isMobile ? 1 : undefined,
             display: "flex",
             alignItems: "center",
             justifyContent: "center",
-            padding: "60px 60px 60px 0",
+            padding: isMobile ? "0 24px 48px" : "60px 60px 60px 0",
           }}
         >
           <CoverChatMockup />
@@ -340,6 +397,7 @@ function ChatBubble({
 
 // ── Slide 2: Context ─────────────────────────────────────────────────────────
 export function Slide2({ slideNum, total }: SlideProps) {
+  const isMobile = useMobile();
   const cards = [
     {
       icon: (
@@ -414,7 +472,7 @@ export function Slide2({ slideNum, total }: SlideProps) {
     <SlideBase slideNum={slideNum} total={total} bg="#FAFBFC">
       <div
         style={{
-          padding: "52px 80px 48px",
+          padding: isMobile ? "28px 24px 48px" : "52px 80px 48px",
           height: "100%",
           boxSizing: "border-box",
           display: "flex",
@@ -424,9 +482,9 @@ export function Slide2({ slideNum, total }: SlideProps) {
         <SlideTag label="Контекст" />
         <h2
           style={{
-            fontSize: 38,
+            fontSize: isMobile ? 26 : 38,
             color: C.text,
-            marginBottom: 8,
+            marginBottom: isMobile ? 16 : 8,
             fontWeight: 700,
           }}
         >
@@ -436,9 +494,10 @@ export function Slide2({ slideNum, total }: SlideProps) {
         <div
           style={{
             display: "grid",
-            gridTemplateColumns: "1fr 1fr",
-            gap: 20,
+            gridTemplateColumns: isMobile ? "1fr" : "1fr 1fr",
+            gap: isMobile ? 14 : 20,
             flex: 1,
+            alignContent: "start",
           }}
         >
           {cards.map((card, i) => (
@@ -447,17 +506,18 @@ export function Slide2({ slideNum, total }: SlideProps) {
               style={{
                 background: "#fff",
                 borderRadius: 16,
-                padding: "28px 28px 24px",
+                padding: isMobile ? "18px 20px" : "28px 28px 24px",
                 border: `1px solid ${C.border}`,
                 display: "flex",
-                flexDirection: "column",
-                gap: 12,
+                flexDirection: isMobile ? "row" : "column",
+                gap: 14,
+                alignItems: isMobile ? "flex-start" : "stretch",
               }}
             >
               <div
                 style={{
-                  width: 48,
-                  height: 48,
+                  width: isMobile ? 44 : 48,
+                  height: isMobile ? 44 : 48,
                   borderRadius: 12,
                   background: C.blueLight,
                   display: "flex",
@@ -471,7 +531,7 @@ export function Slide2({ slideNum, total }: SlideProps) {
               <div>
                 <div
                   style={{
-                    fontSize: 15,
+                    fontSize: isMobile ? 15 : 15,
                     color: C.text,
                     fontWeight: 600,
                     marginBottom: 6,
@@ -481,7 +541,7 @@ export function Slide2({ slideNum, total }: SlideProps) {
                 </div>
                 <div
                   style={{
-                    fontSize: 13.5,
+                    fontSize: isMobile ? 13.5 : 13.5,
                     color: C.textMuted,
                     lineHeight: 1.6,
                   }}
@@ -492,7 +552,6 @@ export function Slide2({ slideNum, total }: SlideProps) {
             </div>
           ))}
         </div>
-
       </div>
     </SlideBase>
   );
@@ -500,6 +559,7 @@ export function Slide2({ slideNum, total }: SlideProps) {
 
 // ── Slide 3: Product ─────────────────────────────────────────────────────────
 export function Slide3({ slideNum, total }: SlideProps) {
+  const isMobile = useMobile();
   const features = [
     "Настраивается нашей командой под услуги, адреса, документы и сценарии вашего бизнеса",
     "Отвечает на типовые вопросы без участия сотрудника",
@@ -525,7 +585,7 @@ export function Slide3({ slideNum, total }: SlideProps) {
     <SlideBase slideNum={slideNum} total={total}>
       <div
         style={{
-          padding: "52px 80px 48px",
+          padding: isMobile ? "28px 24px 48px" : "52px 80px 48px",
           height: "100%",
           boxSizing: "border-box",
           display: "flex",
@@ -535,7 +595,7 @@ export function Slide3({ slideNum, total }: SlideProps) {
         <SlideTag label="Продукт" />
         <h2
           style={{
-            fontSize: 38,
+            fontSize: isMobile ? 26 : 38,
             color: C.text,
             marginBottom: 8,
             fontWeight: 700,
@@ -545,9 +605,9 @@ export function Slide3({ slideNum, total }: SlideProps) {
         </h2>
         <p
           style={{
-            fontSize: 15,
+            fontSize: isMobile ? 15 : 15,
             color: C.textMuted,
-            marginBottom: 32,
+            marginBottom: isMobile ? 24 : 32,
             lineHeight: 1.6,
             maxWidth: 600,
           }}
@@ -556,116 +616,122 @@ export function Slide3({ slideNum, total }: SlideProps) {
           точечное решение для сервисного центра.
         </p>
 
-        {/* Flow diagram */}
-        <div
-          style={{
-            display: "flex",
-            alignItems: "center",
-            gap: 0,
-            background: C.bgAlt,
-            borderRadius: 16,
-            padding: "20px 28px",
-            marginBottom: 32,
-            border: `1px solid ${C.border}`,
-          }}
-        >
-          {flow.map((item, i) => (
-            <React.Fragment key={i}>
-              <div
-                style={{
-                  display: "flex",
-                  flexDirection: "column",
-                  alignItems: "center",
-                  gap: 8,
-                  flex: 1,
-                  padding: "12px 8px",
-                  background: item.highlight ? C.blue : "transparent",
-                  borderRadius: item.highlight ? 12 : 0,
-                  boxShadow: item.highlight
-                    ? "0 4px 16px rgba(37,99,235,0.3)"
-                    : "none",
-                }}
-              >
-                <div style={{ fontSize: 24 }}>{item.icon}</div>
+        <div style={{ flex: 1, display: "flex", flexDirection: "column" }}>
+          {/* Flow diagram */}
+          <div
+            style={{
+              display: "flex",
+              alignItems: "center",
+              flexDirection: isMobile ? "column" : "row",
+              gap: isMobile ? 8 : 0,
+              background: C.bgAlt,
+              borderRadius: 16,
+              padding: isMobile ? "16px 20px" : "20px 28px",
+              marginBottom: isMobile ? 28 : 32,
+              border: `1px solid ${C.border}`,
+            }}
+          >
+            {flow.map((item, i) => (
+              <React.Fragment key={i}>
                 <div
                   style={{
-                    fontSize: 12.5,
-                    fontWeight: 600,
-                    textAlign: "center",
-                    color: item.highlight ? "#fff" : C.text,
+                    display: "flex",
+                    flexDirection: isMobile ? "row" : "column",
+                    alignItems: "center",
+                    justifyContent: isMobile ? "flex-start" : "center",
+                    gap: isMobile ? 16 : 8,
+                    flex: isMobile ? "none" : 1,
+                    width: isMobile ? "100%" : "auto",
+                    padding: isMobile ? "12px 16px" : "12px 8px",
+                    background: item.highlight ? C.blue : "transparent",
+                    borderRadius: item.highlight ? 12 : 0,
+                    boxShadow: item.highlight
+                      ? "0 4px 16px rgba(37,99,235,0.3)"
+                      : "none",
                   }}
                 >
-                  {item.label}
+                  <div style={{ fontSize: 24 }}>{item.icon}</div>
+                  <div style={{ display: isMobile ? "block" : "contents", textAlign: isMobile ? "left" : "center" }}>
+                    <div
+                      style={{
+                        fontSize: 12.5,
+                        fontWeight: 600,
+                        color: item.highlight ? "#fff" : C.text,
+                      }}
+                    >
+                      {item.label}
+                    </div>
+                    <div
+                      style={{
+                        fontSize: 10.5,
+                        color: item.highlight
+                          ? "rgba(255,255,255,0.8)"
+                          : C.textMuted,
+                        lineHeight: 1.4,
+                      }}
+                    >
+                      {item.sub}
+                    </div>
+                  </div>
                 </div>
-                <div
-                  style={{
-                    fontSize: 10.5,
-                    color: item.highlight
-                      ? "rgba(255,255,255,0.8)"
-                      : C.textMuted,
-                    textAlign: "center",
-                    lineHeight: 1.4,
-                  }}
-                >
-                  {item.sub}
-                </div>
-              </div>
-              {i < flow.length - 1 && (
-                <div
-                  style={{
-                    color: C.textLight,
-                    fontSize: 18,
-                    padding: "0 4px",
-                    flexShrink: 0,
-                  }}
-                >
-                  →
-                </div>
-              )}
-            </React.Fragment>
-          ))}
-        </div>
+                {i < flow.length - 1 && (
+                  <div
+                    style={{
+                      color: C.textLight,
+                      fontSize: 18,
+                      padding: isMobile ? "0" : "0 4px",
+                      flexShrink: 0,
+                      transform: isMobile ? "rotate(90deg)" : "none",
+                    }}
+                  >
+                    →
+                  </div>
+                )}
+              </React.Fragment>
+            ))}
+          </div>
 
-        {/* Features */}
-        <div
-          style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10 }}
-        >
-          {features.map((f, i) => (
-            <div
-              key={i}
-              style={{ display: "flex", alignItems: "flex-start", gap: 10 }}
-            >
+          {/* Features */}
+          <div
+            style={{ display: "grid", gridTemplateColumns: isMobile ? "1fr" : "1fr 1fr", gap: isMobile ? 16 : 10 }}
+          >
+            {features.map((f, i) => (
               <div
-                style={{
-                  width: 20,
-                  height: 20,
-                  borderRadius: "50%",
-                  background: C.blueLight,
-                  flexShrink: 0,
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "center",
-                  marginTop: 1,
-                }}
+                key={i}
+                style={{ display: "flex", alignItems: "flex-start", gap: 10 }}
               >
-                <svg
-                  width="10"
-                  height="10"
-                  viewBox="0 0 12 12"
-                  fill="none"
-                  stroke={C.blue}
-                  strokeWidth="2"
+                <div
+                  style={{
+                    width: 20,
+                    height: 20,
+                    borderRadius: "50%",
+                    background: C.blueLight,
+                    flexShrink: 0,
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "center",
+                    marginTop: 1,
+                  }}
                 >
-                  <polyline points="2,6 5,9 10,3" />
-                </svg>
+                  <svg
+                    width="10"
+                    height="10"
+                    viewBox="0 0 12 12"
+                    fill="none"
+                    stroke={C.blue}
+                    strokeWidth="2"
+                  >
+                    <polyline points="2,6 5,9 10,3" />
+                  </svg>
+                </div>
+                <span
+                  style={{ fontSize: 13.5, color: C.textMuted, lineHeight: 1.55 }}
+                >
+                  {f}
+                </span>
               </div>
-              <span
-                style={{ fontSize: 13.5, color: C.textMuted, lineHeight: 1.55 }}
-              >
-                {f}
-              </span>
-            </div>
-          ))}
+            ))}
+          </div>
         </div>
       </div>
     </SlideBase>
@@ -674,6 +740,7 @@ export function Slide3({ slideNum, total }: SlideProps) {
 
 // ── Slide 4: How it works ────────────────────────────────────────────────────
 export function Slide4({ slideNum, total }: SlideProps) {
+  const isMobile = useMobile();
   const steps = [
     {
       num: "01",
@@ -772,7 +839,7 @@ export function Slide4({ slideNum, total }: SlideProps) {
     <SlideBase slideNum={slideNum} total={total} bg="#FAFBFC">
       <div
         style={{
-          padding: "52px 80px 48px",
+          padding: isMobile ? "28px 24px 48px" : "52px 80px 48px",
           height: "100%",
           boxSizing: "border-box",
           display: "flex",
@@ -782,131 +849,137 @@ export function Slide4({ slideNum, total }: SlideProps) {
         <SlideTag label="Механика" />
         <h2
           style={{
-            fontSize: 38,
+            fontSize: isMobile ? 26 : 38,
             color: C.text,
-            marginBottom: 36,
+            marginBottom: isMobile ? 20 : 36,
             fontWeight: 700,
           }}
         >
           Как это работает
         </h2>
 
-        <div
-          style={{ display: "flex", gap: 12, flex: 1, alignItems: "stretch" }}
-        >
-          {steps.map((step, i) => (
-            <React.Fragment key={i}>
-              <div
-                style={{
-                  flex: 1,
-                  background: "#fff",
-                  borderRadius: 16,
-                  padding: "24px 20px",
-                  border: `1px solid ${step.alt ? "#D1FAE5" : C.border}`,
-                  display: "flex",
-                  flexDirection: "column",
-                  gap: 14,
-                  boxShadow: "0 1px 4px rgba(0,0,0,0.04)",
-                }}
-              >
+        <div style={{ flex: 1, display: "flex", flexDirection: "column" }}>
+          <div
+            style={{ display: "flex", gap: isMobile ? 10 : 12, flexDirection: isMobile ? "column" : "row", alignItems: "stretch", flex: 1 }}
+          >
+            {steps.map((step, i) => (
+              <React.Fragment key={i}>
                 <div
                   style={{
+                    flex: isMobile ? "none" : 1,
+                    background: "#fff",
+                    borderRadius: 16,
+                    padding: isMobile ? "16px" : "24px 20px",
+                    border: `1px solid ${step.alt ? "#D1FAE5" : C.border}`,
                     display: "flex",
-                    alignItems: "flex-start",
-                    justifyContent: "space-between",
+                    flexDirection: "column",
+                    gap: 14,
+                    boxShadow: "0 1px 4px rgba(0,0,0,0.04)",
                   }}
                 >
                   <div
                     style={{
-                      width: 40,
-                      height: 40,
-                      borderRadius: 12,
-                      background: step.alt ? C.greenLight : C.blueLight,
+                      display: "flex",
+                      alignItems: "flex-start",
+                      justifyContent: "space-between",
+                    }}
+                  >
+                    <div
+                      style={{
+                        width: 40,
+                        height: 40,
+                        borderRadius: 12,
+                        background: step.alt ? C.greenLight : C.blueLight,
+                        display: "flex",
+                        alignItems: "center",
+                        justifyContent: "center",
+                      }}
+                    >
+                      {step.icon}
+                    </div>
+                    <span
+                      style={{
+                        fontSize: 22,
+                        fontWeight: 700,
+                        color: step.alt ? "#D1FAE5" : C.blueMed,
+                        lineHeight: 1,
+                      }}
+                    >
+                      {step.num}
+                    </span>
+                  </div>
+                  <div>
+                    <div
+                      style={{
+                        fontSize: 14,
+                        fontWeight: 600,
+                        color: C.text,
+                        marginBottom: 8,
+                        lineHeight: 1.3,
+                      }}
+                    >
+                      {step.title}
+                    </div>
+                    <div
+                      style={{
+                        fontSize: 12.5,
+                        color: C.textMuted,
+                        lineHeight: 1.6,
+                      }}
+                    >
+                      {step.text}
+                    </div>
+                  </div>
+                </div>
+                {i < steps.length - 1 && (
+                  <div
+                    style={{
                       display: "flex",
                       alignItems: "center",
                       justifyContent: "center",
+                      color: C.textLight,
+                      fontSize: 20,
+                      flexShrink: 0,
+                      alignSelf: "center",
+                      transform: isMobile ? "rotate(90deg)" : "none",
+                      margin: isMobile ? "-4px 0" : 0,
                     }}
                   >
-                    {step.icon}
+                    →
                   </div>
-                  <span
-                    style={{
-                      fontSize: 22,
-                      fontWeight: 700,
-                      color: step.alt ? "#D1FAE5" : C.blueMed,
-                      lineHeight: 1,
-                    }}
-                  >
-                    {step.num}
-                  </span>
-                </div>
-                <div>
-                  <div
-                    style={{
-                      fontSize: 14,
-                      fontWeight: 600,
-                      color: C.text,
-                      marginBottom: 8,
-                      lineHeight: 1.3,
-                    }}
-                  >
-                    {step.title}
-                  </div>
-                  <div
-                    style={{
-                      fontSize: 12.5,
-                      color: C.textMuted,
-                      lineHeight: 1.6,
-                    }}
-                  >
-                    {step.text}
-                  </div>
-                </div>
-              </div>
-              {i < steps.length - 1 && (
-                <div
-                  style={{
-                    display: "flex",
-                    alignItems: "center",
-                    color: C.textLight,
-                    fontSize: 20,
-                    flexShrink: 0,
-                    alignSelf: "center",
-                  }}
-                >
-                  →
-                </div>
-              )}
-            </React.Fragment>
-          ))}
-        </div>
+                )}
+              </React.Fragment>
+            ))}
+          </div>
 
-        <div
-          style={{
-            marginTop: 24,
-            padding: "12px 20px",
-            background: C.blueLight,
-            borderRadius: 10,
-            display: "flex",
-            alignItems: "center",
-            gap: 10,
-          }}
-        >
-          <svg
-            width="16"
-            height="16"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke={C.blue}
-            strokeWidth="2"
+          <div
+            style={{
+              marginTop: 24,
+              padding: isMobile ? "16px" : "12px 20px",
+              background: C.blueLight,
+              borderRadius: 10,
+              display: "flex",
+              alignItems: "center",
+              gap: 10,
+            }}
           >
-            <circle cx="12" cy="12" r="10" />
-            <line x1="12" y1="8" x2="12" y2="12" />
-            <line x1="12" y1="16" x2="12.01" y2="16" />
-          </svg>
-          <span style={{ fontSize: 13, color: C.blueDark }}>
-            Для клиента весь процесс происходит внутри привычного мессенджера
-          </span>
+            <svg
+              width="16"
+              height="16"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke={C.blue}
+              strokeWidth="2"
+              style={{ flexShrink: 0 }}
+            >
+              <circle cx="12" cy="12" r="10" />
+              <line x1="12" y1="8" x2="12" y2="12" />
+              <line x1="12" y1="16" x2="12.01" y2="16" />
+            </svg>
+            <span style={{ fontSize: isMobile ? 12 : 13, color: C.blueDark, lineHeight: 1.4 }}>
+              Для клиента весь процесс происходит внутри привычного мессенджера
+            </span>
+          </div>
         </div>
       </div>
     </SlideBase>

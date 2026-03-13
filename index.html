@@ -3,8 +3,31 @@
   <html lang="en">
     <head>
       <meta charset="UTF-8" />
-      <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+      <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
       <title>Follow this plan</title>
+      <style>
+        html, body, #root {
+          margin: 0;
+          padding: 0;
+          width: 100%;
+          height: 100%;
+          overflow: hidden;
+        }
+        @media (max-width: 768px) {
+          *, *::before, *::after { box-sizing: border-box; }
+          html, body, #root {
+            overscroll-behavior: none;
+            -webkit-overflow-scrolling: touch;
+            touch-action: pan-y;
+          }
+          body {
+            -webkit-text-size-adjust: 100%;
+            -webkit-tap-highlight-color: transparent;
+          }
+          ::-webkit-scrollbar { display: none; }
+          * { scrollbar-width: none; }
+        }
+      </style>
     </head>
 
     <body>

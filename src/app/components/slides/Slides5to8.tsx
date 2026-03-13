@@ -1,5 +1,6 @@
-import React from "react";
+import React, { useRef, useState, useEffect, useCallback } from "react";
 import type { SlideProps } from "./Slides1to4";
+import { useMobile } from "../MobileContext";
 
 const C = {
   blue: "#2563EB",
@@ -22,41 +23,96 @@ function SlideBase({
   total,
   bg = "#FFFFFF",
 }: SlideProps & { children: React.ReactNode; bg?: string }) {
+  const isMobile = useMobile();
+  const scrollRef = useRef<HTMLDivElement>(null);
+  const [showFade, setShowFade] = useState(false);
+
+  useEffect(() => {
+    const el = scrollRef.current;
+    if (!el || !isMobile) { setShowFade(false); return; }
+    const check = () => {
+      const canScroll = el.scrollHeight > el.clientHeight;
+      const atBottom = el.scrollHeight - el.scrollTop - el.clientHeight < 8;
+      setShowFade(canScroll && !atBottom);
+    };
+    check();
+    const ro = new ResizeObserver(check);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [isMobile]);
+
+  const handleScroll = useCallback(() => {
+    const el = scrollRef.current;
+    if (!el) return;
+    const atBottom = el.scrollHeight - el.scrollTop - el.clientHeight < 8;
+    setShowFade(!atBottom);
+  }, []);
+
   return (
     <div
       style={{
-        width: 1280,
-        height: 720,
+        width: isMobile ? "100%" : 1280,
+        height: isMobile ? "100%" : 720,
         background: bg,
         fontFamily: "'Inter', sans-serif",
         position: "relative",
         overflow: "hidden",
       }}
     >
+      {!isMobile && (
+        <div
+          style={{
+            position: "absolute",
+            top: 0,
+            left: 0,
+            right: 0,
+            height: 4,
+            background: "linear-gradient(90deg, #2563EB 0%, #38BDF8 100%)",
+          }}
+        />
+      )}
+      {!isMobile && (
+        <div
+          style={{
+            position: "absolute",
+            top: 24,
+            right: 40,
+            fontSize: 12,
+            color: C.textLight,
+            fontWeight: 500,
+            letterSpacing: "0.05em",
+          }}
+        >
+          {String(slideNum).padStart(2, "0")} / {String(total).padStart(2, "0")}
+        </div>
+      )}
       <div
+        ref={isMobile ? scrollRef : undefined}
+        onScroll={isMobile ? handleScroll : undefined}
         style={{
-          position: "absolute",
-          top: 0,
-          left: 0,
-          right: 0,
-          height: 4,
-          background: "linear-gradient(90deg, #2563EB 0%, #38BDF8 100%)",
-        }}
-      />
-      <div
-        style={{
-          position: "absolute",
-          top: 24,
-          right: 40,
-          fontSize: 12,
-          color: C.textLight,
-          fontWeight: 500,
-          letterSpacing: "0.05em",
+          height: "100%",
+          overflowY: isMobile ? "auto" : "visible",
+          overflowX: "hidden",
+          WebkitOverflowScrolling: "touch",
         }}
       >
-        {String(slideNum).padStart(2, "0")} / {String(total).padStart(2, "0")}
+        {children}
       </div>
-      {children}
+      {isMobile && (
+        <div
+          style={{
+            position: "absolute",
+            bottom: 0,
+            left: 0,
+            right: 0,
+            height: 100,
+            background: `linear-gradient(to bottom, transparent 0%, transparent 30%, rgba(0,0,0,0.32) 90%, ${bg} 100%)`,
+            pointerEvents: "none",
+            opacity: showFade ? 1 : 0,
+            transition: "opacity 0.3s ease",
+          }}
+        />
+      )}
     </div>
   );
 }
@@ -82,6 +138,7 @@ function SlideTag({ label }: { label: string }) {
 
 // ── Slide 5: Core Value ───────────────────────────────────────────────────────
 export function Slide5({ slideNum, total }: SlideProps) {
+  const isMobile = useMobile();
   const benefits = [
     {
       icon: (
@@ -192,7 +249,7 @@ export function Slide5({ slideNum, total }: SlideProps) {
     <SlideBase slideNum={slideNum} total={total} bg="#FAFBFC">
       <div
         style={{
-          padding: "52px 80px 48px",
+          padding: isMobile ? "28px 24px 48px" : "52px 80px 48px",
           height: "100%",
           boxSizing: "border-box",
           display: "flex",
@@ -202,7 +259,7 @@ export function Slide5({ slideNum, total }: SlideProps) {
         <SlideTag label="Ценность" />
         <h2
           style={{
-            fontSize: 38,
+            fontSize: isMobile ? 26 : 38,
             color: C.text,
             marginBottom: 8,
             fontWeight: 700,
@@ -212,9 +269,9 @@ export function Slide5({ slideNum, total }: SlideProps) {
         </h2>
         <p
           style={{
-            fontSize: 15,
+            fontSize: isMobile ? 15 : 15,
             color: C.textMuted,
-            marginBottom: 32,
+            marginBottom: isMobile ? 20 : 32,
             lineHeight: 1.6,
           }}
         >
@@ -224,9 +281,10 @@ export function Slide5({ slideNum, total }: SlideProps) {
         <div
           style={{
             display: "grid",
-            gridTemplateColumns: "repeat(3, 1fr)",
-            gap: 18,
+            gridTemplateColumns: isMobile ? "1fr" : "repeat(3, 1fr)",
+            gap: isMobile ? 14 : 18,
             flex: 1,
+            alignContent: "start",
           }}
         >
           {benefits.map((b, i) => (
@@ -235,18 +293,19 @@ export function Slide5({ slideNum, total }: SlideProps) {
               style={{
                 background: "#fff",
                 borderRadius: 14,
-                padding: "22px 22px",
+                padding: isMobile ? "18px 20px" : "22px 22px",
                 border: `1px solid ${C.border}`,
                 display: "flex",
-                flexDirection: "column",
+                flexDirection: isMobile ? "row" : "column",
+                alignItems: isMobile ? "flex-start" : "stretch",
                 gap: 12,
                 boxShadow: "0 1px 4px rgba(0,0,0,0.04)",
               }}
             >
               <div
                 style={{
-                  width: 44,
-                  height: 44,
+                  width: isMobile ? 44 : 44,
+                  height: isMobile ? 44 : 44,
                   borderRadius: 12,
                   background: C.blueLight,
                   display: "flex",
@@ -288,6 +347,7 @@ export function Slide5({ slideNum, total }: SlideProps) {
 
 // ── Slide 6: Examples ─────────────────────────────────────────────────────────
 export function Slide6({ slideNum, total }: SlideProps) {
+  const isMobile = useMobile();
   const examples = [
     {
       emoji: "📄",
@@ -319,7 +379,7 @@ export function Slide6({ slideNum, total }: SlideProps) {
     <SlideBase slideNum={slideNum} total={total}>
       <div
         style={{
-          padding: "52px 80px 48px",
+          padding: isMobile ? "28px 24px 48px" : "52px 80px 48px",
           height: "100%",
           boxSizing: "border-box",
           display: "flex",
@@ -329,58 +389,61 @@ export function Slide6({ slideNum, total }: SlideProps) {
         <SlideTag label="Сценарии" />
         <h2
           style={{
-            fontSize: 38,
+            fontSize: isMobile ? 26 : 38,
             color: C.text,
-            marginBottom: 36,
+            marginBottom: isMobile ? 24 : 36,
             fontWeight: 700,
           }}
         >
           Что ассистент может делать
         </h2>
 
-        <div style={{ display: "flex", gap: 48, flex: 1 }}>
-          {/* Left: use cases */}
-          <div
-            style={{
-              flex: 1,
-              display: "flex",
-              flexDirection: "column",
-              gap: 16,
-            }}
-          >
-            {examples.map((ex, i) => (
-              <div
-                key={i}
-                style={{
-                  display: "flex",
-                  alignItems: "flex-start",
-                  gap: 14,
-                  padding: "14px 18px",
-                  background: "#F8FAFC",
-                  borderRadius: 12,
-                  border: `1px solid ${C.border}`,
-                }}
-              >
-                <span style={{ fontSize: 20, flexShrink: 0 }}>{ex.emoji}</span>
-                <span
-                  style={{ fontSize: 13.5, color: C.text, lineHeight: 1.55 }}
+        <div style={{ flex: 1, paddingBottom: isMobile ? 48 : 0 }}>
+          <div style={{ display: "flex", flexDirection: isMobile ? "column" : "row", gap: isMobile ? 32 : 48, alignItems: isMobile ? "center" : "stretch" }}>
+            {/* Left: use cases */}
+            <div
+              style={{
+                flex: isMobile ? "none" : 1,
+                width: isMobile ? "100%" : "auto",
+                display: "flex",
+                flexDirection: "column",
+                gap: 16,
+              }}
+            >
+              {examples.map((ex, i) => (
+                <div
+                  key={i}
+                  style={{
+                    display: "flex",
+                    alignItems: "flex-start",
+                    gap: 14,
+                    padding: "14px 18px",
+                    background: "#F8FAFC",
+                    borderRadius: 12,
+                    border: `1px solid ${C.border}`,
+                  }}
                 >
-                  {ex.text}
-                </span>
-              </div>
-            ))}
-          </div>
+                  <span style={{ fontSize: 20, flexShrink: 0 }}>{ex.emoji}</span>
+                  <span
+                    style={{ fontSize: 13.5, color: C.text, lineHeight: 1.55 }}
+                  >
+                    {ex.text}
+                  </span>
+                </div>
+              ))}
+            </div>
 
-          {/* Right: chat mockup */}
-          <div
-            style={{
-              width: 300,
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
-            }}
-          >
-            <ExampleChat />
+            {/* Right: chat mockup */}
+            <div
+              style={{
+                width: isMobile ? "100%" : 300,
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+              }}
+            >
+              <ExampleChat />
+            </div>
           </div>
         </div>
       </div>
@@ -492,6 +555,7 @@ function MsgBubble({ from, text }: { from: "client" | "bot"; text: string }) {
 
 // ── Slide 7: Multilingual ─────────────────────────────────────────────────────
 export function Slide7({ slideNum, total }: SlideProps) {
+  const isMobile = useMobile();
   const langs = [
     {
       flag: "🇷🇺",
@@ -562,7 +626,7 @@ export function Slide7({ slideNum, total }: SlideProps) {
     <SlideBase slideNum={slideNum} total={total} bg="#FAFBFC">
       <div
         style={{
-          padding: "52px 80px 48px",
+          padding: isMobile ? "28px 24px 48px" : "52px 80px 48px",
           height: "100%",
           boxSizing: "border-box",
           display: "flex",
@@ -572,7 +636,7 @@ export function Slide7({ slideNum, total }: SlideProps) {
         <SlideTag label="Мультиязычность" />
         <h2
           style={{
-            fontSize: 38,
+            fontSize: isMobile ? 26 : 38,
             color: C.text,
             marginBottom: 8,
             fontWeight: 700,
@@ -582,139 +646,142 @@ export function Slide7({ slideNum, total }: SlideProps) {
         </h2>
         <p
           style={{
-            fontSize: 15,
+            fontSize: isMobile ? 15 : 15,
             color: C.textMuted,
-            marginBottom: 28,
+            marginBottom: isMobile ? 20 : 28,
             lineHeight: 1.6,
           }}
         >
           Ассистент определяет язык автоматически и отвечает без переключений
         </p>
 
-        <div
-          style={{
-            display: "grid",
-            gridTemplateColumns: "repeat(3, 1fr)",
-            gap: 20,
-            flex: 1,
-          }}
-        >
-          {langs.map((lang) => (
-            <div
-              key={lang.code}
-              style={{
-                background: "#fff",
-                borderRadius: 16,
-                overflow: "hidden",
-                border: `1px solid ${C.border}`,
-                boxShadow: "0 2px 8px rgba(0,0,0,0.05)",
-                display: "flex",
-                flexDirection: "column",
-              }}
-            >
+        <div style={{ flex: 1, display: "flex", flexDirection: "column" }}>
+          <div
+            style={{
+              display: "grid",
+              gridTemplateColumns: isMobile ? "1fr" : "repeat(3, 1fr)",
+              gap: isMobile ? 16 : 20,
+              flex: 1,
+            }}
+          >
+            {langs.map((lang) => (
               <div
+                key={lang.code}
                 style={{
-                  padding: "12px 16px",
+                  background: "#fff",
+                  borderRadius: 16,
+                  overflow: "hidden",
+                  border: `1px solid ${C.border}`,
+                  boxShadow: "0 2px 8px rgba(0,0,0,0.05)",
                   display: "flex",
-                  alignItems: "center",
-                  gap: 10,
-                  borderBottom: `1px solid ${C.border}`,
-                  background: "#F8FAFC",
+                  flexDirection: "column",
                 }}
               >
-                <span style={{ fontSize: 20 }}>{lang.flag}</span>
-                <div>
-                  <div style={{ fontSize: 13, fontWeight: 600, color: C.text }}>
-                    {lang.name}
+                <div
+                  style={{
+                    padding: "12px 16px",
+                    display: "flex",
+                    alignItems: "center",
+                    gap: 10,
+                    borderBottom: `1px solid ${C.border}`,
+                    background: "#F8FAFC",
+                  }}
+                >
+                  <span style={{ fontSize: 20 }}>{lang.flag}</span>
+                  <div>
+                    <div style={{ fontSize: 13, fontWeight: 600, color: C.text }}>
+                      {lang.name}
+                    </div>
+                    <div
+                      style={{ fontSize: 10, color: lang.color, fontWeight: 600 }}
+                    >
+                      {lang.code}
+                    </div>
                   </div>
                   <div
-                    style={{ fontSize: 10, color: lang.color, fontWeight: 600 }}
-                  >
-                    {lang.code}
-                  </div>
+                    style={{
+                      marginLeft: "auto",
+                      width: 8,
+                      height: 8,
+                      borderRadius: "50%",
+                      background: "#22C55E",
+                    }}
+                  />
                 </div>
                 <div
                   style={{
-                    marginLeft: "auto",
-                    width: 8,
-                    height: 8,
-                    borderRadius: "50%",
-                    background: "#22C55E",
+                    padding: "12px",
+                    display: "flex",
+                    flexDirection: "column",
+                    gap: 8,
+                    flex: 1,
                   }}
-                />
-              </div>
-              <div
-                style={{
-                  padding: "12px",
-                  display: "flex",
-                  flexDirection: "column",
-                  gap: 8,
-                  flex: 1,
-                }}
-              >
-                {lang.messages.map((msg, j) => (
-                  <div
-                    key={j}
-                    style={{
-                      display: "flex",
-                      justifyContent:
-                        msg.from === "client" ? "flex-start" : "flex-end",
-                    }}
-                  >
+                >
+                  {lang.messages.map((msg, j) => (
                     <div
+                      key={j}
                       style={{
-                        maxWidth: "88%",
-                        padding: "7px 10px",
-                        background:
-                          msg.from === "client" ? "#F1F5F9" : lang.color,
-                        color: msg.from === "client" ? C.text : "#fff",
-                        borderRadius:
-                          msg.from === "client"
-                            ? "3px 8px 8px 8px"
-                            : "8px 3px 8px 8px",
-                        fontSize: 10.5,
-                        lineHeight: 1.5,
+                        display: "flex",
+                        justifyContent:
+                          msg.from === "client" ? "flex-start" : "flex-end",
                       }}
                     >
-                      {msg.text}
+                      <div
+                        style={{
+                          maxWidth: "88%",
+                          padding: "7px 10px",
+                          background:
+                            msg.from === "client" ? "#F1F5F9" : lang.color,
+                          color: msg.from === "client" ? C.text : "#fff",
+                          borderRadius:
+                            msg.from === "client"
+                              ? "3px 8px 8px 8px"
+                              : "8px 3px 8px 8px",
+                          fontSize: 10.5,
+                          lineHeight: 1.5,
+                        }}
+                      >
+                        {msg.text}
+                      </div>
                     </div>
-                  </div>
-                ))}
+                  ))}
+                </div>
               </div>
-            </div>
-          ))}
-        </div>
+            ))}
+          </div>
 
-        <div
-          style={{
-            marginTop: 20,
-            display: "flex",
-            alignItems: "center",
-            gap: 24,
-            padding: "12px 20px",
-            background: C.blueLight,
-            borderRadius: 10,
-          }}
-        >
-          {[
-            { label: "Несколько языков", sub: "с первого дня" },
-            { label: "Автоопределение", sub: "языка клиента" },
-            { label: "Единый стандарт", sub: "ответов для всех" },
-          ].map((stat, i) => (
-            <React.Fragment key={i}>
-              {i > 0 && (
-                <div style={{ width: 1, height: 32, background: C.blueMed }} />
-              )}
-              <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
-                <span style={{ fontSize: 15, fontWeight: 700, color: C.blue }}>
-                  {stat.label}
-                </span>
-                <span style={{ fontSize: 12, color: C.textMuted }}>
-                  {stat.sub}
-                </span>
-              </div>
-            </React.Fragment>
-          ))}
+          <div
+            style={{
+              marginTop: 20,
+              display: "flex",
+              flexDirection: isMobile ? "column" : "row",
+              alignItems: isMobile ? "flex-start" : "center",
+              gap: isMobile ? 12 : 24,
+              padding: isMobile ? "16px 20px" : "12px 20px",
+              background: C.blueLight,
+              borderRadius: 10,
+            }}
+          >
+            {[
+              { label: "Несколько языков", sub: "с первого дня" },
+              { label: "Автоопределение", sub: "языка клиента" },
+              { label: "Единый стандарт", sub: "ответов для всех" },
+            ].map((stat, i) => (
+              <React.Fragment key={i}>
+                {i > 0 && (
+                  <div style={{ width: isMobile ? "100%" : 1, height: isMobile ? 1 : 32, background: C.blueMed }} />
+                )}
+                <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
+                  <span style={{ fontSize: 15, fontWeight: 700, color: C.blue }}>
+                    {stat.label}
+                  </span>
+                  <span style={{ fontSize: 12, color: C.textMuted }}>
+                    {stat.sub}
+                  </span>
+                </div>
+              </React.Fragment>
+            ))}
+          </div>
         </div>
       </div>
     </SlideBase>
@@ -723,6 +790,7 @@ export function Slide7({ slideNum, total }: SlideProps) {
 
 // ── Slide 8: Human + AI ───────────────────────────────────────────────────────
 export function Slide8({ slideNum, total }: SlideProps) {
+  const isMobile = useMobile();
   const aiTasks = [
     "Ответ за секунды — без очереди и ожидания звонка",
     "Один и тот же стандарт ответа на любых языках",
@@ -745,7 +813,7 @@ export function Slide8({ slideNum, total }: SlideProps) {
     <SlideBase slideNum={slideNum} total={total}>
       <div
         style={{
-          padding: "52px 80px 48px",
+          padding: isMobile ? "28px 24px 48px" : "52px 80px 48px",
           height: "100%",
           boxSizing: "border-box",
           display: "flex",
@@ -755,9 +823,9 @@ export function Slide8({ slideNum, total }: SlideProps) {
         <SlideTag label="Гибридная модель" />
         <h2
           style={{
-            fontSize: 36,
+            fontSize: isMobile ? 26 : 36,
             color: C.text,
-            marginBottom: 32,
+            marginBottom: isMobile ? 20 : 32,
             fontWeight: 700,
             maxWidth: 700,
           }}
@@ -765,205 +833,211 @@ export function Slide8({ slideNum, total }: SlideProps) {
           Ассистент не заменяет сотрудников — он снимает рутину
         </h2>
 
-        <div
-          style={{
-            display: "grid",
-            gridTemplateColumns: "1fr 1fr",
-            gap: 24,
-            flex: 1,
-          }}
-        >
-          {/* AI side */}
+        <div style={{ flex: 1, display: "flex", flexDirection: "column" }}>
           <div
             style={{
-              background: "linear-gradient(135deg, #EFF6FF 0%, #DBEAFE 100%)",
-              borderRadius: 20,
-              padding: "28px",
-              border: `1px solid ${C.blueMed}`,
+              display: "grid",
+              gridTemplateColumns: isMobile ? "1fr" : "1fr 1fr",
+              gap: isMobile ? 16 : 24,
+              flex: 1,
             }}
           >
+            {/* AI side */}
             <div
               style={{
-                display: "flex",
-                alignItems: "center",
-                gap: 12,
-                marginBottom: 24,
+                background: "linear-gradient(135deg, #EFF6FF 0%, #DBEAFE 100%)",
+                borderRadius: 20,
+                padding: isMobile ? "20px" : "28px",
+                border: `1px solid ${C.blueMed}`,
               }}
             >
               <div
                 style={{
-                  width: 48,
-                  height: 48,
-                  borderRadius: 14,
-                  background: C.blue,
                   display: "flex",
                   alignItems: "center",
-                  justifyContent: "center",
+                  gap: 12,
+                  marginBottom: isMobile ? 16 : 24,
                 }}
               >
-                <svg
-                  width="22"
-                  height="22"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="white"
-                  strokeWidth="2"
-                >
-                  <rect x="3" y="3" width="18" height="18" rx="2" ry="2" />
-                  <path d="M9 9h6M9 12h6M9 15h4" />
-                </svg>
-              </div>
-              <div>
-                <div style={{ fontSize: 16, fontWeight: 700, color: C.text }}>
-                  Ассистент обрабатывает
-                </div>
-                <div style={{ fontSize: 12, color: C.textMuted }}>
-                  Автоматически, 24/7
-                </div>
-              </div>
-            </div>
-            <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
-              {aiTasks.map((task, i) => (
                 <div
-                  key={i}
-                  style={{ display: "flex", alignItems: "center", gap: 10 }}
+                  style={{
+                    width: isMobile ? 40 : 48,
+                    height: isMobile ? 40 : 48,
+                    borderRadius: 14,
+                    background: C.blue,
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "center",
+                    flexShrink: 0,
+                  }}
                 >
-                  <div
-                    style={{
-                      width: 20,
-                      height: 20,
-                      borderRadius: "50%",
-                      background: C.blue,
-                      flexShrink: 0,
-                      display: "flex",
-                      alignItems: "center",
-                      justifyContent: "center",
-                    }}
+                  <svg
+                    width="22"
+                    height="22"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="white"
+                    strokeWidth="2"
                   >
-                    <svg
-                      width="10"
-                      height="10"
-                      viewBox="0 0 12 12"
-                      fill="none"
-                      stroke="white"
-                      strokeWidth="2"
-                    >
-                      <polyline points="2,6 5,9 10,3" />
-                    </svg>
-                  </div>
-                  <span
-                    style={{ fontSize: 13, color: C.text, lineHeight: 1.4 }}
-                  >
-                    {task}
-                  </span>
+                    <rect x="3" y="3" width="18" height="18" rx="2" ry="2" />
+                    <path d="M9 9h6M9 12h6M9 15h4" />
+                  </svg>
                 </div>
-              ))}
+                <div>
+                  <div style={{ fontSize: isMobile ? 15 : 16, fontWeight: 700, color: C.text }}>
+                    Ассистент обрабатывает
+                  </div>
+                  <div style={{ fontSize: 12, color: C.textMuted }}>
+                    Автоматически, 24/7
+                  </div>
+                </div>
+              </div>
+              <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+                {aiTasks.map((task, i) => (
+                  <div
+                    key={i}
+                    style={{ display: "flex", alignItems: "flex-start", gap: 10 }}
+                  >
+                    <div
+                      style={{
+                        width: 20,
+                        height: 20,
+                        borderRadius: "50%",
+                        background: C.blue,
+                        flexShrink: 0,
+                        display: "flex",
+                        alignItems: "center",
+                        justifyContent: "center",
+                        marginTop: 1,
+                      }}
+                    >
+                      <svg
+                        width="10"
+                        height="10"
+                        viewBox="0 0 12 12"
+                        fill="none"
+                        stroke="white"
+                        strokeWidth="2"
+                      >
+                        <polyline points="2,6 5,9 10,3" />
+                      </svg>
+                    </div>
+                    <span
+                      style={{ fontSize: 13, color: C.text, lineHeight: 1.4 }}
+                    >
+                      {task}
+                    </span>
+                  </div>
+                ))}
+              </div>
             </div>
-          </div>
 
-          {/* Human side */}
-          <div
-            style={{
-              background: "linear-gradient(135deg, #ECFDF5 0%, #D1FAE5 100%)",
-              borderRadius: 20,
-              padding: "28px",
-              border: "1px solid #A7F3D0",
-            }}
-          >
+            {/* Human side */}
             <div
               style={{
-                display: "flex",
-                alignItems: "center",
-                gap: 12,
-                marginBottom: 24,
+                background: "linear-gradient(135deg, #ECFDF5 0%, #D1FAE5 100%)",
+                borderRadius: 20,
+                padding: isMobile ? "20px" : "28px",
+                border: "1px solid #A7F3D0",
               }}
             >
               <div
                 style={{
-                  width: 48,
-                  height: 48,
-                  borderRadius: 14,
-                  background: "#059669",
                   display: "flex",
                   alignItems: "center",
-                  justifyContent: "center",
+                  gap: 12,
+                  marginBottom: isMobile ? 16 : 24,
                 }}
               >
-                <svg
-                  width="22"
-                  height="22"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="white"
-                  strokeWidth="2"
-                >
-                  <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
-                  <circle cx="12" cy="7" r="4" />
-                </svg>
-              </div>
-              <div>
-                <div style={{ fontSize: 16, fontWeight: 700, color: C.text }}>
-                  Сотрудники занимаются
-                </div>
-                <div style={{ fontSize: 12, color: C.textMuted }}>
-                  Там, где важен человек
-                </div>
-              </div>
-            </div>
-            <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
-              {humanTasks.map((task, i) => (
                 <div
-                  key={i}
-                  style={{ display: "flex", alignItems: "center", gap: 10 }}
+                  style={{
+                    width: isMobile ? 40 : 48,
+                    height: isMobile ? 40 : 48,
+                    borderRadius: 14,
+                    background: "#059669",
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "center",
+                    flexShrink: 0,
+                  }}
                 >
-                  <div
-                    style={{
-                      width: 20,
-                      height: 20,
-                      borderRadius: "50%",
-                      background: "#059669",
-                      flexShrink: 0,
-                      display: "flex",
-                      alignItems: "center",
-                      justifyContent: "center",
-                    }}
+                  <svg
+                    width="22"
+                    height="22"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="white"
+                    strokeWidth="2"
                   >
-                    <svg
-                      width="10"
-                      height="10"
-                      viewBox="0 0 12 12"
-                      fill="none"
-                      stroke="white"
-                      strokeWidth="2"
-                    >
-                      <polyline points="2,6 5,9 10,3" />
-                    </svg>
-                  </div>
-                  <span
-                    style={{ fontSize: 13, color: C.text, lineHeight: 1.4 }}
-                  >
-                    {task}
-                  </span>
+                    <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+                    <circle cx="12" cy="7" r="4" />
+                  </svg>
                 </div>
-              ))}
+                <div>
+                  <div style={{ fontSize: isMobile ? 15 : 16, fontWeight: 700, color: C.text }}>
+                    Сотрудники занимаются
+                  </div>
+                  <div style={{ fontSize: 12, color: C.textMuted }}>
+                    Там, где важен человек
+                  </div>
+                </div>
+              </div>
+              <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+                {humanTasks.map((task, i) => (
+                  <div
+                    key={i}
+                    style={{ display: "flex", alignItems: "flex-start", gap: 10 }}
+                  >
+                    <div
+                      style={{
+                        width: 20,
+                        height: 20,
+                        borderRadius: "50%",
+                        background: "#059669",
+                        flexShrink: 0,
+                        display: "flex",
+                        alignItems: "center",
+                        justifyContent: "center",
+                        marginTop: 1,
+                      }}
+                    >
+                      <svg
+                        width="10"
+                        height="10"
+                        viewBox="0 0 12 12"
+                        fill="none"
+                        stroke="white"
+                        strokeWidth="2"
+                      >
+                        <polyline points="2,6 5,9 10,3" />
+                      </svg>
+                    </div>
+                    <span
+                      style={{ fontSize: 13, color: C.text, lineHeight: 1.4 }}
+                    >
+                      {task}
+                    </span>
+                  </div>
+                ))}
+              </div>
             </div>
           </div>
-        </div>
 
-        <div
-          style={{
-            marginTop: 20,
-            padding: "12px 20px",
-            background: "#F8FAFC",
-            borderRadius: 10,
-            border: `1px solid ${C.border}`,
-            textAlign: "center",
-            fontSize: 13.5,
-            color: C.textMuted,
-          }}
-        >
-          Человеческое участие сохраняется там, где оно действительно нужно —
-          ассистент лишь убирает лишнюю нагрузку
+          <div
+            style={{
+              marginTop: 20,
+              padding: "12px 20px",
+              background: "#F8FAFC",
+              borderRadius: 10,
+              border: `1px solid ${C.border}`,
+              textAlign: isMobile ? "left" : "center",
+              fontSize: 13.5,
+              color: C.textMuted,
+            }}
+          >
+            Человеческое участие сохраняется там, где оно действительно нужно —
+            ассистент лишь убирает лишнюю нагрузку
+          </div>
         </div>
       </div>
     </SlideBase>
