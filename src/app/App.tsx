@@ -46,6 +46,8 @@ export default function App() {
   const [scale, setScale] = useState(1);
   const [animKey, setAnimKey] = useState(0);
   const [isMobile, setIsMobile] = useState(false);
+  const [showHint, setShowHint] = useState(false);
+  const [hintExiting, setHintExiting] = useState(false);
 
   const touchRef = useRef<{ x: number; y: number; t: number } | null>(null);
 
@@ -65,6 +67,21 @@ export default function App() {
     window.addEventListener("resize", update);
     return () => window.removeEventListener("resize", update);
   }, []);
+
+  useEffect(() => {
+    if (isMobile) setShowHint(true);
+  }, [isMobile]);
+
+  const dismissHint = useCallback(() => {
+    setHintExiting(true);
+    setTimeout(() => setShowHint(false), 350);
+  }, []);
+
+  useEffect(() => {
+    if (!showHint || !isMobile) return;
+    const t = setTimeout(dismissHint, 4500);
+    return () => clearTimeout(t);
+  }, [showHint, isMobile, dismissHint]);
 
   const goTo = useCallback((idx: number) => {
     setCurrent(idx);
@@ -124,6 +141,89 @@ export default function App() {
 
   return (
     <MobileContext.Provider value={isMobile}>
+      {/* First-load hint overlay — mobile only */}
+      {isMobile && showHint && (
+        <div
+          role="button"
+          tabIndex={0}
+          onClick={dismissHint}
+          onKeyDown={(e) => e.key === "Enter" && dismissHint()}
+          style={{
+            position: "fixed",
+            inset: 0,
+            zIndex: 200,
+            background: "rgba(15,23,42,0.4)",
+            backdropFilter: "blur(14px)",
+            WebkitBackdropFilter: "blur(14px)",
+            display: "flex",
+            flexDirection: "column",
+            alignItems: "center",
+            justifyContent: "center",
+            padding: 24,
+            animation: "hintFadeIn 0.4s ease-out",
+            opacity: hintExiting ? 0 : 1,
+            transition: hintExiting ? "opacity 0.35s ease-out" : "none",
+            pointerEvents: hintExiting ? "none" : "auto",
+          }}
+        >
+          <style>{`
+            @keyframes hintFadeIn {
+              from { opacity: 0; }
+              to { opacity: 1; }
+            }
+          `}</style>
+          <div
+            style={{
+              display: "flex",
+              justifyContent: "center",
+              gap: 20,
+              marginBottom: 16,
+            }}
+          >
+            <span style={{ fontSize: 32, color: "#fff", opacity: 0.9 }}>←</span>
+            <span style={{ fontSize: 32, color: "#fff", opacity: 0.9 }}>→</span>
+          </div>
+          <p
+            style={{
+              fontSize: 16,
+              color: "#fff",
+              lineHeight: 1.5,
+              margin: 0,
+              fontWeight: 500,
+              textAlign: "center",
+            }}
+          >
+            Свайп влево или вправо для переключения слайдов
+          </p>
+          <p
+            style={{
+              fontSize: 14,
+              color: "rgba(255,255,255,0.75)",
+              marginTop: 8,
+              marginBottom: 24,
+              textAlign: "center",
+            }}
+          >
+            Или нажмите по краям экрана
+          </p>
+          <button
+            type="button"
+            style={{
+              padding: "12px 28px",
+              fontSize: 15,
+              fontWeight: 600,
+              color: "#0F172A",
+              background: "#fff",
+              border: "none",
+              borderRadius: 12,
+              cursor: "pointer",
+            }}
+          >
+            Далее
+          </button>
+        </div>
+      )}
+
       <div
         onTouchStart={isMobile ? handleTouchStart : undefined}
         onTouchEnd={isMobile ? handleTouchEnd : undefined}
